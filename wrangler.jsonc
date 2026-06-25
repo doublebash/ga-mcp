@@ -1,0 +1,39 @@
+// Before first deploy, set these to your own Cloudflare resources:
+//   1. kv_namespaces[].id  — create with:  wrangler kv namespace create OAUTH_KV
+//                            then paste the returned id below.
+//   2. vars.WORKER_URL     — your deployed worker URL. Run `wrangler deploy` once to
+//                            learn it, then set it here and redeploy. Used in OAuth
+//                            metadata and redirect-URI enforcement.
+//   3. vars.GA_PROPERTY_ID — default GA4 property used when a tool omits `property`.
+//                            Numeric id (not a secret). bashco.co.nz = 411509420.
+//   4. unsafe.bindings[].namespace_id — the 33xx range below keeps this worker's rate
+//                            limiters separate from the other servers in the fleet
+//                            (GSC uses 32xx).
+//
+// Upstream Google auth is via three secrets (NOT in this file) — set with:
+//   wrangler secret put GA_CLIENT_ID       (SAME value as the GSC server — shared project)
+//   wrangler secret put GA_CLIENT_SECRET   (SAME value as the GSC server)
+//   wrangler secret put GA_REFRESH_TOKEN   (NEW — minted against analytics.readonly)
+//   wrangler secret put MCP_APPROVAL_CODE  (operator gate + at-rest encryption key)
+{
+	"name": "ga-mcp",
+	"main": "src/index.ts",
+	"compatibility_date": "2025-04-28",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": { "enabled": true },
+	"kv_namespaces": [
+		{ "binding": "OAUTH_KV", "id": "9b8e045e16ec405ab71da06609487aba" }
+	],
+	"vars": {
+		"WORKER_URL": "https://ga-mcp.bashar-basheer.workers.dev",
+		"GA_PROPERTY_ID": "411509420"
+	},
+	"unsafe": {
+		"bindings": [
+			{ "name": "RATE_LIMIT_APPROVE",  "type": "ratelimit", "namespace_id": "3301", "simple": { "limit": 5,  "period": 60 } },
+			{ "name": "RATE_LIMIT_TOKEN",    "type": "ratelimit", "namespace_id": "3302", "simple": { "limit": 10, "period": 60 } },
+			{ "name": "RATE_LIMIT_REGISTER", "type": "ratelimit", "namespace_id": "3303", "simple": { "limit": 10, "period": 60 } },
+			{ "name": "RATE_LIMIT_MCP",      "type": "ratelimit", "namespace_id": "3304", "simple": { "limit": 60, "period": 60 } }
+		]
+	}
+}
