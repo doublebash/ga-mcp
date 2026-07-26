@@ -53,9 +53,13 @@ export async function getValidAccessToken(env: Env): Promise<string> {
   await ensureSeeded(env, store);
   try {
     return await store.getValidAccessToken();
-  } catch {
+  } catch (e) {
+    // Keep the underlying cause: the store distinguishes a failed refresh call, a
+    // malformed token response, and a lock timeout, and they need different fixes.
+    // Swallowing it leaves you guessing when the refresh token is finally revoked.
+    const cause = e instanceof Error ? e.message : String(e);
     throw new Error(
-      "Could not obtain a Google access token. Check GA_CLIENT_ID / GA_CLIENT_SECRET / GA_REFRESH_TOKEN are set correctly (the refresh token may have been revoked — re-mint it via the OAuth Playground against the analytics.readonly scope).",
+      `Could not obtain a Google access token (${cause}). Check GA_CLIENT_ID / GA_CLIENT_SECRET / GA_REFRESH_TOKEN are set correctly (the refresh token may have been revoked — re-mint it via the OAuth Playground against the analytics.readonly scope).`,
     );
   }
 }

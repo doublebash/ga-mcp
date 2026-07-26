@@ -1,6 +1,6 @@
 {
 	"name": "ga-mcp",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"description": "Cloudflare Workers Model Context Protocol server bridging Claude (and the Hermes agent) to Google Analytics 4 — read-only behavioural & conversion intelligence: traffic, engagement, and flexible reporting. Built on @bashco/mcp-toolkit.",
 	"keywords": [
 		"mcp",
@@ -19,6 +19,8 @@
 		"deploy": "wrangler deploy",
 		"dev": "wrangler dev",
 		"start": "wrangler dev",
+		"test": "vitest run",
+		"test:watch": "vitest",
 		"typecheck": "tsc --noEmit",
 		"cf-typegen": "wrangler types",
 		"postinstall": "wrangler types"
@@ -27,6 +29,7 @@
 		"@cloudflare/workers-types": "^4.20260426.1",
 		"@types/node": "^22.0.0",
 		"typescript": "^5.7.2",
+		"vitest": "~2.1.9",
 		"wrangler": "^4.0.0"
 	},
 	"dependencies": {

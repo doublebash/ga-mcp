@@ -15,7 +15,7 @@ import { dispatchToolCall, toolDefinitions } from "./tools.js";
 import type { Env } from "./types.js";
 
 const SERVER_NAME = "ga-mcp";
-const SERVER_VERSION = "0.2.0";
+const SERVER_VERSION = "0.2.1";
 const SUPPORTED_PROTOCOL_VERSIONS = ["2024-11-05", "2025-03-26"] as const;
 const DEFAULT_PROTOCOL_VERSION: (typeof SUPPORTED_PROTOCOL_VERSIONS)[number] = "2024-11-05";
 
@@ -93,7 +93,12 @@ app.get("/health", (c) => c.json({ ok: true, server: SERVER_NAME, version: SERVE
 // end-to-end by listing visible GA4 properties. Gated by the approval code (sent
 // as `X-Approval-Code`) rather than a client bearer, so a fresh deploy can be
 // verified without first registering an MCP client.
-app.get("/status", async (c) => {
+// Throttled on the same bucket as /approve: both are guesses at the operator
+// approval code, and this was the one code-checking route with no limiter.
+app.get("/status", createRateLimit<Env>({
+  binding: (env) => env.RATE_LIMIT_APPROVE,
+  bucketName: "status",
+}), async (c) => {
   const provided = c.req.header("X-Approval-Code") ?? "";
   const expected = c.env.MCP_APPROVAL_CODE ?? "";
   if (!expected || !(await timingSafeEqual(provided, expected))) {

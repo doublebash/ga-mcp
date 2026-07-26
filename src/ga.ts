@@ -6,12 +6,25 @@ import type { Env, GaProperty } from "./types.js";
 const ADMIN_BASE = "https://analyticsadmin.googleapis.com/v1beta";
 export const DATA_BASE = "https://analyticsdata.googleapis.com/v1beta";
 
+/** GA4 property ids are numeric. Anything else is not a property id. */
+const PROPERTY_ID = /^\d{1,20}$/;
+
 /**
  * Normalise a property id to the "properties/411509420" resource-name form the
  * Google APIs expect. Accepts a bare number ("411509420") or the full form.
+ *
+ * The result is interpolated straight into an API URL path, so it is validated
+ * here rather than trusted: without this, a caller-supplied value containing
+ * "../" or "?" would reach unintended paths and query parameters on the
+ * Analytics host. Callers pass tool arguments in, so this is a boundary.
  */
 export function normalizePropertyId(id: string): string {
   const trimmed = id.trim().replace(/^properties\//, "");
+  if (!PROPERTY_ID.test(trimmed)) {
+    throw ToolError.validation(
+      `Invalid GA4 property id "${id}". Use the numeric id (e.g. "411509420") or the "properties/411509420" form — list_properties returns valid ids.`,
+    );
+  }
   return `properties/${trimmed}`;
 }
 
