@@ -10,11 +10,15 @@ Deliberately **thin**, following the official `googleanalytics/google-analytics-
 
 ## Tools
 
-| Tool | Status | Description |
-|------|--------|-------------|
-| `list_properties` | ✅ Slice 1 | List the GA4 properties the connected account can access. |
-| `search_schema` | ⏳ Slice 2 | Keyword-find available dimensions & metrics. |
-| `run_report` | ⏳ Slice 2 | Flexible Data API report (guarded: row caps, default date range). |
+Three tools, which is the whole point — see Design above.
+
+| Tool | Description |
+|------|-------------|
+| `list_properties` | List the GA4 properties the connected account can access, with numeric `property_id`, display name and owning account. |
+| `search_schema` | Keyword-find the dimensions and metrics available on a property — including that property's own custom fields — and get the exact `api_name` to pass to `run_report`. GA4 has hundreds of fields, so this is how you discover them rather than guessing. |
+| `run_report` | The core query. A flexible Data API report: required `metrics`, optional `dimensions` to break them down, date ranges (absolute or relative), filters, sorting and paging. Guarded with row caps and a default 28-day window. |
+
+> `tools/list` on the live server is always the authoritative surface, including each tool's full parameter documentation.
 
 ## Auth model
 
@@ -35,10 +39,10 @@ Client → worker auth is the fleet-standard proxied-OAuth + bearer + operator a
    ```
 4. Set `vars.GA_PROPERTY_ID` in `wrangler.jsonc` (default property; numeric id).
 5. `wrangler deploy`
-6. Verify: `curl -H "X-Approval-Code: <code>" https://ga-mcp.bashar-basheer.workers.dev/status`
+6. Verify: `curl -H "X-Approval-Code: <code>" https://<your-worker>/status`
 
 The MCP endpoint is `POST /mcp`. `/health` is a public liveness probe.
 
 ## License
 
-MIT
+MIT © Bashar Basheer
